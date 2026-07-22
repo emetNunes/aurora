@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
   Calendar,
   MapPin,
@@ -102,15 +102,24 @@ export default function App() {
     minutes: 0,
     seconds: 0,
   });
-  const [audioPlaying, setAudioPlaying] = useState(false);
+
+  interface Particula {
+    id: number;
+    left: string;
+    top: string;
+    size: number;
+    delay: string;
+    duration: string;
+  }
+  const [audioPlaying, setAudioPlaying] = useState<boolean>(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
-  const [particles, setParticles] = useState([]);
+  const [particles, setParticles] = useState<Particula[]>([]);
   const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
 
   // Audio Player Ref
-  const audioRef = useRef(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Formulário RSVP
   const [formData, setFormData] = useState({
@@ -134,14 +143,16 @@ export default function App() {
 
   useEffect(() => {
     // Gerador de partículas de estrelas douradas
-    const generatedParticles = Array.from({ length: 40 }).map((_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 5 + 2,
-      delay: `${Math.random() * 5}s`,
-      duration: `${Math.random() * 6 + 4}s`,
-    }));
+    const generatedParticles: Particula[] = Array.from({ length: 40 }).map(
+      (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        size: Math.random() * 5 + 2,
+        delay: `${Math.random() * 5}s`,
+        duration: `${Math.random() * 6 + 4}s`,
+      }),
+    );
     setParticles(generatedParticles);
   }, []);
 
@@ -193,13 +204,28 @@ export default function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // const toggleAudio = () => {
+  //   if (!audioRef.current) return;
+  //   if (audioPlaying) {
+  //     audioRef.current.pause();
+  //   } else {
+  //     audioRef.current.play().catch(() => {});
+  //   }
+  //   setAudioPlaying(!audioPlaying);
+  // };
+
   const toggleAudio = () => {
+    // O TypeScript agora sabe que audioRef.current pode ser HTMLAudioElement ou null
     if (!audioRef.current) return;
+
     if (audioPlaying) {
+      // O autocomplete vai funcionar perfeitamente aqui para o .pause()
       audioRef.current.pause();
     } else {
+      // O .play() retorna uma Promise, o .catch() continua correto
       audioRef.current.play().catch(() => {});
     }
+
     setAudioPlaying(!audioPlaying);
   };
 
@@ -224,9 +250,10 @@ export default function App() {
       "END:VCALENDAR",
     ].join("\n");
 
-    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+    const userAgent =
+      navigator.userAgent || navigator.vendor || (window as any).opera;
 
-    if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+    if (/iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream) {
       const blob = new Blob([icsContent], {
         type: "text/calendar;charset=utf-8;",
       });
@@ -254,7 +281,7 @@ export default function App() {
     }
   };
 
-  const handleRsvpSubmit = (e) => {
+  const handleRsvpSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
 
@@ -834,7 +861,7 @@ export default function App() {
                   Observações / Restrição Alimentar
                 </label>
                 <textarea
-                  rows="3"
+                  rows={3}
                   placeholder="Escreva aqui se houver alguma mensagem de carinho ou observação."
                   value={formData.notes}
                   onChange={(e) =>
