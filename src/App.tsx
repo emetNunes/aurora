@@ -20,79 +20,67 @@ import {
   Zap,
 } from "lucide-react";
 
-const styleTag = document.createElement("style");
-styleTag.innerHTML = `
-  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap');
-  
-  .font-royal-title {
-    font-family: 'Great Vibes', cursive;
-  }
-  .font-serif-luxury {
-    font-family: 'Playfair Display', serif;
-  }
-  .font-sans-clean {
-    font-family: 'Poppins', sans-serif;
-  }
+interface Particula {
+  id: number;
+  left: string;
+  top: string;
+  size: number;
+  delay: string;
+  duration: string;
+}
 
-  /* Animações Premium */
-  @keyframes float-slow {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-15px) rotate(3deg); }
-  }
-  @keyframes float-medium {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(-3deg); }
-  }
-  @keyframes sparkle-glow {
-    0%, 100% { opacity: 0.3; transform: scale(0.8); }
-    50% { opacity: 1; transform: scale(1.2); }
-  }
-  @keyframes pulse-gold {
-    0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
-    50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.5); }
-  }
-  @keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-  }
-  
-  .animate-float-slow {
-    animation: float-slow 8s ease-in-out infinite;
-  }
-  .animate-float-medium {
-    animation: float-medium 5s ease-in-out infinite;
-  }
-  .animate-sparkle {
-    animation: sparkle-glow 3s ease-in-out infinite;
-  }
-  .animate-pulse-gold {
-    animation: pulse-gold 3s ease-in-out infinite;
-  }
-  
-  .shimmer-gold-text {
-    background: linear-gradient(90deg, #b38f2d, #f3e5ab, #d4af37, #f3e5ab, #b38f2d);
-    background-size: 200% auto;
-    color: transparent;
-    -webkit-background-clip: text;
-    background-clip: text;
-    animation: shimmer 6s linear infinite;
-  }
+interface FormDataState {
+  name: string;
+  phone: string;
+  guests: string;
+  notes: string;
+}
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #FDEAF1;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #D4AF37;
-    border-radius: 10px;
-  }
-`;
-document.head.appendChild(styleTag);
+// Frequências das notas musicais para a caixinha de música (em Hz)
+const NOTES = {
+  C4: 261.63,
+  D4: 293.66,
+  E4: 329.63,
+  F4: 349.23,
+  G4: 392.0,
+  A4: 440.0,
+  B4: 493.88,
+  C5: 523.25,
+  D5: 587.33,
+  E5: 659.25,
+  F5: 698.46,
+  G5: 783.99,
+  A5: 880.0,
+  B5: 987.77,
+  REST: 0,
+};
 
-// Constante de Configuração do WhatsApp
+// Melodia de Caixinha de Música Real (Brahms Lullaby)
+const LULLABY_MELODY = [
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.G4, duration: 1.0 },
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.G4, duration: 1.0 },
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.G4, duration: 0.5 },
+  { note: NOTES.C5, duration: 1.0 },
+  { note: NOTES.B4, duration: 0.5 },
+  { note: NOTES.A4, duration: 0.5 },
+  { note: NOTES.A4, duration: 0.5 },
+  { note: NOTES.G4, duration: 1.0 },
+  { note: NOTES.D4, duration: 0.5 },
+  { note: NOTES.E4, duration: 0.5 },
+  { note: NOTES.F4, duration: 1.0 },
+  { note: NOTES.D4, duration: 0.5 },
+  { note: NOTES.F4, duration: 0.5 },
+  { note: NOTES.B4, duration: 0.5 },
+  { note: NOTES.A4, duration: 0.5 },
+  { note: NOTES.G4, duration: 1.0 },
+  { note: NOTES.C5, duration: 1.5 },
+];
+
 const WHATSAPP_NUMBER = "5521983711103";
 
 export default function App() {
@@ -103,14 +91,6 @@ export default function App() {
     seconds: 0,
   });
 
-  interface Particula {
-    id: number;
-    left: string;
-    top: string;
-    size: number;
-    delay: string;
-    duration: string;
-  }
   const [audioPlaying, setAudioPlaying] = useState<boolean>(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -118,31 +98,177 @@ export default function App() {
   const [particles, setParticles] = useState<Particula[]>([]);
   const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
 
-  // Audio Player Ref
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  // Formulário RSVP
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormDataState>({
     name: "",
     phone: "",
     guests: "1",
     notes: "",
   });
 
+  // Audio Ref & Web Audio Synthesizer State
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const isPlayingRef = useRef<boolean>(false);
+  const timeoutIdRef = useRef<number | null>(null);
+
   // Imagens da galeria
   const galleryImages = [
-    {
-      url: "https://i.ibb.co/nNH8njc5/carrosel1.jpg",
-      caption: "Muita fofura e momentos inesquecíveis",
-    },
     {
       url: "https://i.ibb.co/sJvB0DYP/carrosel2.jpg",
       caption: "Cercada de carinho, sorrisos e descobertas",
     },
+    {
+      url: "https://i.ibb.co/nNH8njc5/carrosel1.jpg",
+      caption: "Muita fofura e momentos inesquecíveis",
+    },
   ];
 
+  const playMusicBoxNote = (
+    audioCtx: AudioContext,
+    freq: number,
+    duration: number,
+  ) => {
+    if (freq === 0) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 1.2);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 1.3);
+  };
+
+  const playMelodyLoop = (index = 0) => {
+    if (!isPlayingRef.current) return;
+
+    if (!audioCtxRef.current) {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      audioCtxRef.current = new AudioContextClass();
+    }
+
+    const audioCtx = audioCtxRef.current;
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    const noteObj = LULLABY_MELODY[index % LULLABY_MELODY.length];
+    playMusicBoxNote(audioCtx, noteObj.note, noteObj.duration);
+
+    const nextIndex = (index + 1) % LULLABY_MELODY.length;
+    const stepDelay = noteObj.duration * 750;
+
+    timeoutIdRef.current = window.setTimeout(() => {
+      playMelodyLoop(nextIndex);
+    }, stepDelay);
+  };
+
+  const stopMusicBox = () => {
+    isPlayingRef.current = false;
+    if (timeoutIdRef.current !== null) {
+      clearTimeout(timeoutIdRef.current);
+      timeoutIdRef.current = null;
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state === "running") {
+      audioCtxRef.current.suspend();
+    }
+  };
+
   useEffect(() => {
-    // Gerador de partículas de estrelas douradas
+    return () => {
+      stopMusicBox();
+    };
+  }, []);
+
+  useEffect(() => {
+    const styleId = "convite-aurora-styles";
+    if (!document.getElementById(styleId)) {
+      const styleTag = document.createElement("style");
+      styleTag.id = styleId;
+      styleTag.innerHTML = `
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        .font-royal-title {
+          font-family: 'Great Vibes', cursive;
+        }
+        .font-serif-luxury {
+          font-family: 'Playfair Display', serif;
+        }
+        .font-sans-clean {
+          font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes float-slow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        @keyframes float-medium {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-8px) rotate(-3deg); }
+        }
+        @keyframes sparkle-glow {
+          0%, 100% { opacity: 0.3; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes pulse-gold {
+          0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+          50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.5); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        
+        .animate-float-slow {
+          animation: float-slow 8s ease-in-out infinite;
+        }
+        .animate-float-medium {
+          animation: float-medium 5s ease-in-out infinite;
+        }
+        .animate-sparkle {
+          animation: sparkle-glow 3s ease-in-out infinite;
+        }
+        .animate-pulse-gold {
+          animation: pulse-gold 3s ease-in-out infinite;
+        }
+        
+        .shimmer-gold-text {
+          background: linear-gradient(90deg, #b38f2d, #f3e5ab, #d4af37, #f3e5ab, #b38f2d);
+          background-size: 200% auto;
+          color: transparent;
+          -webkit-background-clip: text;
+          background-clip: text;
+          animation: shimmer 6s linear infinite;
+        }
+
+        ::-webkit-scrollbar {
+          width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #FDEAF1;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #D4AF37;
+          border-radius: 10px;
+        }
+      `;
+      document.head.appendChild(styleTag);
+    }
+  }, []);
+
+  useEffect(() => {
     const generatedParticles: Particula[] = Array.from({ length: 40 }).map(
       (_, i) => ({
         id: i,
@@ -156,7 +282,6 @@ export default function App() {
     setParticles(generatedParticles);
   }, []);
 
-  // Timer para 23/08/2026 às 14:00
   useEffect(() => {
     const targetDate = new Date("2026-08-23T14:00:00-03:00").getTime();
 
@@ -204,29 +329,34 @@ export default function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // const toggleAudio = () => {
-  //   if (!audioRef.current) return;
-  //   if (audioPlaying) {
-  //     audioRef.current.pause();
-  //   } else {
-  //     audioRef.current.play().catch(() => {});
-  //   }
-  //   setAudioPlaying(!audioPlaying);
-  // };
-
   const toggleAudio = () => {
-    // O TypeScript agora sabe que audioRef.current pode ser HTMLAudioElement ou null
-    if (!audioRef.current) return;
-
     if (audioPlaying) {
-      // O autocomplete vai funcionar perfeitamente aqui para o .pause()
-      audioRef.current.pause();
+      stopMusicBox();
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setAudioPlaying(false);
     } else {
-      // O .play() retorna uma Promise, o .catch() continua correto
-      audioRef.current.play().catch(() => {});
-    }
+      isPlayingRef.current = true;
+      setAudioPlaying(true);
 
-    setAudioPlaying(!audioPlaying);
+      if (
+        audioRef.current &&
+        audioRef.current.src &&
+        !audioRef.current.src.includes("undefined")
+      ) {
+        audioRef.current
+          .play()
+          .then(() => {
+            // Audio element loaded successfully
+          })
+          .catch(() => {
+            playMelodyLoop(0);
+          });
+      } else {
+        playMelodyLoop(0);
+      }
+    }
   };
 
   const handleCalendarIntegration = () => {
@@ -250,10 +380,13 @@ export default function App() {
       "END:VCALENDAR",
     ].join("\n");
 
-    const userAgent =
-      navigator.userAgent || navigator.vendor || (window as any).opera;
+    const winOpera = (window as unknown as { opera?: string }).opera;
+    const userAgent = navigator.userAgent || navigator.vendor || winOpera || "";
 
-    if (/iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream) {
+    if (
+      /iPad|iPhone|iPod/.test(userAgent) &&
+      !(window as unknown as { MSStream?: unknown }).MSStream
+    ) {
       const blob = new Blob([icsContent], {
         type: "text/calendar;charset=utf-8;",
       });
@@ -281,7 +414,7 @@ export default function App() {
     }
   };
 
-  const handleRsvpSubmit = (e: FormEvent) => {
+  const handleRsvpSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
 
@@ -309,10 +442,22 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FDEAF1] bg-opacity-40 text-gray-700 font-sans-clean relative overflow-x-hidden selection:bg-[#D4AF37]/20 selection:text-[#b38f2d]">
-      {/* Elemento de áudio invisível */}
-      <audio ref={audioRef} src="../src/mm.mp3" loop />
+      <audio
+        ref={audioRef}
+        src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=music-box-lullaby-111832.mp3"
+        loop
+      />
 
-      {/* Fundo com Partículas */}
+      {audioPlaying && (
+        <div className="fixed top-20 right-6 z-50 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-yellow-300 shadow-lg flex items-center space-x-2 animate-pulse">
+          <Sparkles className="w-4 h-4 text-[#D4AF37] animate-spin" />
+          <span className="text-xs font-serif-luxury font-semibold text-[#b38f2d]">
+            ♪ Caixinha de Música Real Tocando...
+          </span>
+        </div>
+      )}
+
+      {/* Particle background */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:16px_16px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent to-white/60" />
@@ -337,7 +482,7 @@ export default function App() {
         <div className="absolute bottom-[20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-yellow-50/40 blur-3xl" />
       </div>
 
-      {/* Cabeçalho */}
+      {/* Header */}
       <header className="relative z-10 max-w-5xl mx-auto px-6 pt-6 flex justify-between items-center">
         <div className="flex items-center space-x-2 text-xs uppercase tracking-[0.2em] text-[#b38f2d]/80 font-medium">
           <Sparkles
@@ -349,7 +494,11 @@ export default function App() {
 
         <button
           onClick={toggleAudio}
-          className="flex items-center space-x-2 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full border border-pink-200/50 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 group"
+          className={`flex items-center space-x-2 px-4 py-2 rounded-full border shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 group cursor-pointer ${
+            audioPlaying
+              ? "bg-gradient-to-r from-yellow-50 to-pink-50 border-[#D4AF37] text-[#b38f2d]"
+              : "bg-white/70 backdrop-blur-md border-pink-200/50"
+          }`}
         >
           {audioPlaying ? (
             <>
@@ -438,7 +587,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Seção Contador */}
       <section className="relative z-10 bg-white/60 backdrop-blur-lg border-y border-pink-100 py-12 shadow-sm">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <p className="text-xs uppercase tracking-[0.25em] text-[#b38f2d] font-semibold mb-4 flex items-center justify-center gap-2">
@@ -490,7 +638,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Mensagem dos Pais */}
       <section className="relative z-10 max-w-3xl mx-auto px-6 py-20 text-center">
         <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <Heart className="w-8 h-8 text-pink-300 fill-pink-50" />
@@ -514,7 +661,6 @@ export default function App() {
       {/* Data e Localização */}
       <section className="relative z-10 max-w-4xl mx-auto px-6 pb-20">
         <div className="grid md:grid-cols-2 gap-8">
-          {/* Card Data & Hora atualizado para 14:00h */}
           <div className="bg-white/80 rounded-3xl p-8 border border-pink-100 shadow-lg hover:shadow-xl transition-shadow duration-300 relative overflow-hidden group">
             <div className="absolute -top-12 -right-12 w-28 h-28 bg-[#FDEAF1]/60 rounded-full group-hover:scale-110 transition-transform duration-500" />
 
@@ -544,7 +690,7 @@ export default function App() {
 
             <button
               onClick={handleCalendarIntegration}
-              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#e7cc6d] text-white font-medium text-xs tracking-wider uppercase shadow-sm hover:shadow-md hover:scale-[101%] active:scale-95 transition-all duration-300 flex items-center justify-center space-x-2"
+              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#e7cc6d] text-white font-medium text-xs tracking-wider uppercase shadow-sm hover:shadow-md hover:scale-[101%] active:scale-95 transition-all duration-300 flex items-center justify-center space-x-2 cursor-pointer"
             >
               <Calendar className="w-4 h-4 text-white" />
               <span>Adicionar à Agenda</span>
@@ -554,7 +700,6 @@ export default function App() {
             </p>
           </div>
 
-          {/* Localização */}
           <div
             id="localizacao"
             className="bg-white/80 rounded-3xl p-8 border border-pink-100 shadow-lg hover:shadow-xl transition-shadow duration-300 relative overflow-hidden group"
@@ -602,7 +747,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Nova Seção: Sugestões de Presente */}
       <section className="relative z-10 max-w-4xl mx-auto px-6 pb-20">
         <div className="bg-white/85 backdrop-blur-md rounded-3xl p-8 md:p-12 border border-pink-100 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#D4AF37] via-pink-300 to-[#D4AF37]" />
@@ -626,7 +770,6 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Dica 1: Roupas */}
             <div className="bg-gradient-to-br from-pink-50/50 to-white p-6 rounded-2xl border border-pink-100 hover:border-[#D4AF37]/40 transition-all duration-300 hover:shadow-md flex items-start space-x-4">
               <div className="p-3 bg-white rounded-xl shadow-sm border border-pink-100 text-[#b38f2d] shrink-0">
                 <Shirt className="w-6 h-6" />
@@ -643,7 +786,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dica 2: Brinquedos */}
             <div className="bg-gradient-to-br from-pink-50/50 to-white p-6 rounded-2xl border border-pink-100 hover:border-[#D4AF37]/40 transition-all duration-300 hover:shadow-md flex items-start space-x-4">
               <div className="p-3 bg-white rounded-xl shadow-sm border border-pink-100 text-[#b38f2d] shrink-0">
                 <Smile className="w-6 h-6" />
@@ -660,7 +802,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dica 3: Perfumaria */}
             <div className="bg-gradient-to-br from-pink-50/50 to-white p-6 rounded-2xl border border-pink-100 hover:border-[#D4AF37]/40 transition-all duration-300 hover:shadow-md flex items-start space-x-4">
               <div className="p-3 bg-white rounded-xl shadow-sm border border-pink-100 text-[#b38f2d] shrink-0">
                 <Sparkles className="w-6 h-6" />
@@ -676,7 +817,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dica 4: Segredo dos Carregadores */}
             <div className="bg-gradient-to-br from-pink-50/50 to-white p-6 rounded-2xl border border-pink-100 hover:border-[#D4AF37]/40 transition-all duration-300 hover:shadow-md flex items-start space-x-4">
               <div className="p-3 bg-white rounded-xl shadow-sm border border-pink-100 text-[#b38f2d] shrink-0">
                 <Zap className="w-6 h-6" />
@@ -696,7 +836,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Carrossel de Fotos Corrigido e Automático */}
       <section className="relative z-10 max-w-4xl mx-auto px-6 pb-20">
         <div className="text-center mb-10">
           <p className="text-xs uppercase tracking-[0.2em] text-[#b38f2d] font-semibold mb-2">
@@ -714,7 +853,6 @@ export default function App() {
           onMouseLeave={() => setIsHoveringCarousel(false)}
         >
           <div className="overflow-hidden rounded-3xl border-4 border-white shadow-2xl bg-white aspect-[4/5] relative group">
-            {/* Transição de imagens do carrossel */}
             {galleryImages.map((img, idx) => (
               <div
                 key={idx}
@@ -738,10 +876,9 @@ export default function App() {
             ))}
           </div>
 
-          {/* Botões de Navegação Manual */}
           <button
             onClick={prevImage}
-            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg border border-pink-100 hover:bg-[#D4AF37] hover:text-white text-gray-700 transition-all duration-300 active:scale-90"
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg border border-pink-100 hover:bg-[#D4AF37] hover:text-white text-gray-700 transition-all duration-300 active:scale-90 cursor-pointer"
             aria-label="Anterior"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -749,13 +886,12 @@ export default function App() {
 
           <button
             onClick={nextImage}
-            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg border border-pink-100 hover:bg-[#D4AF37] hover:text-white text-gray-700 transition-all duration-300 active:scale-90"
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg border border-pink-100 hover:bg-[#D4AF37] hover:text-white text-gray-700 transition-all duration-300 active:scale-90 cursor-pointer"
             aria-label="Próxima"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Indicadores do Carrossel */}
           <div className="flex justify-center space-x-2 mt-4 z-20 relative">
             {galleryImages.map((_, index) => (
               <button
@@ -773,7 +909,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Formulário RSVP */}
       <section
         id="confirmar"
         className="relative z-10 max-w-xl mx-auto px-6 pb-24"
@@ -883,7 +1018,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Rodapé */}
       <footer className="relative z-10 bg-white/40 border-t border-pink-100/50 py-12 text-center">
         <div className="max-w-4xl mx-auto px-6 space-y-4">
           <p className="font-royal-title text-4xl text-[#b38f2d]">Aurora</p>
@@ -891,18 +1025,20 @@ export default function App() {
             Primeiro Aninho • 2026
           </p>
 
-          <p className="text-[10px] text-gray-400 flex  gap-2  items-center  justify-center font-light">
-            Desenvolvido com carinho por Mamae e Papai <Heart />.
+          <p className="text-[10px] text-gray-400 flex gap-2 items-center justify-center font-light">
+            Desenvolvido com carinho por Mamãe e Papai{" "}
+            <Heart className="w-3.5 h-3.5 text-pink-400 fill-pink-400 inline" />
+            .
           </p>
         </div>
       </footer>
 
-      {/* Botões Flutuantes */}
+      {/* Floating action buttons */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col space-y-3">
         {showScrollTop && (
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="p-3 bg-white/90 backdrop-blur-md rounded-full shadow-lg border border-pink-100 text-[#b38f2d] hover:bg-pink-50 transition-all duration-300 animate-fade-in hover:scale-110"
+            className="p-3 bg-white/90 backdrop-blur-md rounded-full shadow-lg border border-pink-100 text-[#b38f2d] hover:bg-pink-50 transition-all duration-300 animate-fade-in hover:scale-110 cursor-pointer"
             title="Voltar ao topo"
           >
             <ArrowUp className="w-5 h-5" />
