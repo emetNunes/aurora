@@ -442,11 +442,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FDEAF1] bg-opacity-40 text-gray-700 font-sans-clean relative overflow-x-hidden selection:bg-[#D4AF37]/20 selection:text-[#b38f2d]">
-      <audio
-        ref={audioRef}
-        src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=music-box-lullaby-111832.mp3"
-        loop
-      />
+      <audio ref={audioRef} src="../src/mm.mp3" loop />
 
       {audioPlaying && (
         <div className="fixed top-20 right-6 z-50 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-yellow-300 shadow-lg flex items-center space-x-2 animate-pulse">
