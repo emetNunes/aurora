@@ -442,7 +442,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FDEAF1] bg-opacity-40 text-gray-700 font-sans-clean relative overflow-x-hidden selection:bg-[#D4AF37]/20 selection:text-[#b38f2d]">
-      <audio ref={audioRef} src="../src/mm.mp3" loop />
+      <audio ref={audioRef} src="/mm.mp3" loop />
 
       {audioPlaying && (
         <div className="fixed top-20 right-6 z-50 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-yellow-300 shadow-lg flex items-center space-x-2 animate-pulse">
@@ -546,7 +546,7 @@ export default function App() {
           <div className="relative rounded-t-[160px] rounded-b-3xl overflow-hidden border-4 border-double border-[#D4AF37] p-2 bg-white shadow-2xl animate-float-medium">
             <div className="rounded-t-[148px] rounded-b-2xl overflow-hidden aspect-[3/4] bg-gradient-to-tr from-pink-50 to-white relative">
               <img
-                src="../public/painel.png"
+                src="/painel.png"
                 alt="Princesa Aurora"
                 className="w-full h-full object-cover object-top transform scale-105 hover:scale-110 transition-transform duration-1000 ease-out"
                 loading="eager"
